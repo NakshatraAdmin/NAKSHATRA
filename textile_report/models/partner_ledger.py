@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 from odoo import api, models, _, fields
-from odoo.exceptions import UserError
-from odoo.osv import expression
 from odoo.tools import SQL
 
 
