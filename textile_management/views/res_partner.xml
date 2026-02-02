@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_partner_party_tree" model="ir.ui.view">
+        <field name="name">res.partner.party.tree</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Party">
+                <field name="broker_id"/>
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="city"/>
+                <field name="state_id"/>
+                <field name="country_id"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_partner_form_party" model="ir.ui.view">
+        <field name="name">res.partner.form.party</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="mb8">
+                        <div class="d-flex gap-3">
+                            <field name="image_1920" widget="contact_image" options="{'preview_image': 'avatar_128', 'size': [130,130], 'img_class': 'rounded border'}" on_change="1"/>
+                            <field name="avatar_128" invisible="1"/> <!-- Needed in contact_image widget -->
+                            <div class="d-flex flex-column flex-grow-1">
+                                <field name="company_type" widget="radio" options="{'horizontal': true}" on_change="1" invisible="1"/>
+                                <field name="customer_type" widget="radio" options="{'horizontal': true}" on_change="1" invisible="1"/>
+                                <h1 class="mb-0 w-md-75">
+                                    <field options="{'line_breaks': False}" widget="field_partner_autocomplete" class="text-break d-block" name="name" default_focus="1" placeholder="e.g. Lumber Inc" invisible="not is_company" required="type == 'contact'" on_change="1"/>
+                                    <field options="{'line_breaks': False}" widget="field_partner_autocomplete" class="text-break d-block" name="name" default_focus="1" placeholder="e.g. Brandon Freeman" invisible="is_company" required="type == 'contact'" on_change="1"/>
+                                </h1>
+                                <div class="d-flex align-items-baseline w-md-50">
+                                    <i class="fa fa-fw me-1 fa-envelope text-primary" title="Email"/>
+                                    <field name="is_blacklisted" invisible="1"/>
+                                    <button name="mail_action_blacklist_remove" class="fa fa-ban text-danger" title="This email is blacklisted for mass mailings. Click to unblacklist." type="object" context="{'default_email': email}" invisible="not is_blacklisted" groups="base.group_user"/>
+                                    <field name="email" class="w-100" widget="email" required="user_ids" placeholder="Email" on_change="1"/>
+                                </div>
+                                <div class="d-flex align-items-baseline w-md-50">
+                                    <i class="fa fa-fw me-1 fa-phone text-primary" title="Phone"/>
+<!--                                    <field name="phone_blacklisted" invisible="1"/>-->
+<!--                                    <button name="phone_action_blacklist_remove" class="fa fa-ban text-danger" title="This phone number is blacklisted for SMS Marketing. Click to unblacklist." type="object" context="{'default_phone': phone}" invisible="not phone_blacklisted"/>-->
+                                    <field name="phone" class="w-100" widget="phone" placeholder="Phone" on_change="1"/>
+                                    <field name="phone_sanitized" invisible="1" on_change="1"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <group>
+                        <group>
+                            <span class="o_form_label o_td_label o_address_type" name="address_name">
+                                <field name="type_address_label" invisible="is_company" readonly="1" class="fw-bold"/>
+                                <span invisible="not is_company">Address</span>
+                            </span>
+                            <div class="o_address_format">
+                                <field name="street" placeholder="Street..." class="o_address_street" on_change="1"/>
+                                <field name="street2" placeholder="Street 2..." class="o_address_street"/>
+                                <field name="city" placeholder="City" class="o_address_city" on_change="1"/>
+                                <field name="state_id" placeholder="State" class="o_address_state" options="{'no_open': True, 'no_quick_create': True}" context="{'country_id': country_id, 'default_country_id': country_id, 'zip': zip}" on_change="1" can_create="True" can_write="True"/>
+                                <field name="zip" placeholder="ZIP" class="o_address_zip" on_change="1"/>
+                                <div name="partner_address_country" class="d-flex justify-content-between">
+                                    <field name="country_id" placeholder="Country" class="o_address_country" options="{&quot;no_open&quot;: True, &quot;no_create&quot;: True}" on_change="1" can_create="True" can_write="True"/>
+                                </div>
+                            </div>
+                        </group>
+                        <group>
+                            <field name="broker_id" required="1" context="{'default_customer_type': 'broker'}"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_textile_partner_party" model="ir.actions.act_window">
+        <field name="name">Party</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'sequence': 1, 'view_id': ref('textile_management.view_partner_party_tree')}),
+            (0, 0, {'view_mode': 'form', 'sequence': 2, 'view_id': ref('textile_management.view_partner_form_party')})]"/>
+        <field name="domain">[('customer_type', '=', 'party')]</field>
+        <field name="context">{'default_customer_type': 'party'}</field>
+    </record>
+
+    <menuitem
+        id="menu_textile_party"
+        parent="menu_textile_master"
+        action="action_textile_partner_party"
+        sequence="10"
+    />
+
+    <record id="view_partner_broker_tree" model="ir.ui.view">
+        <field name="name">res.partner.broker.tree</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Broker">
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="city"/>
+                <field name="state_id"/>
+                <field name="country_id"/>
+                <field name="commission_type"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_partner_form_broker" model="ir.ui.view">
+        <field name="name">res.partner.form.broker</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="mb8">
+                        <div class="d-flex gap-3">
+                            <field name="image_1920" widget="contact_image" options="{'preview_image': 'avatar_128', 'size': [130,130], 'img_class': 'rounded border'}" on_change="1"/>
+                            <field name="avatar_128" invisible="1"/> <!-- Needed in contact_image widget -->
+                            <div class="d-flex flex-column flex-grow-1">
+                                <field name="company_type" widget="radio" options="{'horizontal': true}" on_change="1" invisible="1"/>
+                                <field name="customer_type" widget="radio" options="{'horizontal': true}" on_change="1" invisible="1"/>
+                                <h1 class="mb-0 w-md-75">
+                                    <field options="{'line_breaks': False}" widget="field_partner_autocomplete" class="text-break d-block" name="name" default_focus="1" placeholder="e.g. Lumber Inc" invisible="not is_company" required="type == 'contact'" on_change="1"/>
+                                    <field options="{'line_breaks': False}" widget="field_partner_autocomplete" class="text-break d-block" name="name" default_focus="1" placeholder="e.g. Brandon Freeman" invisible="is_company" required="type == 'contact'" on_change="1"/>
+                                </h1>
+                                <div class="d-flex align-items-baseline w-md-50">
+                                    <i class="fa fa-fw me-1 fa-envelope text-primary" title="Email"/>
+                                    <field name="is_blacklisted" invisible="1"/>
+                                    <button name="mail_action_blacklist_remove" class="fa fa-ban text-danger" title="This email is blacklisted for mass mailings. Click to unblacklist." type="object" context="{'default_email': email}" invisible="not is_blacklisted" groups="base.group_user"/>
+                                    <field name="email" class="w-100" widget="email" required="user_ids" placeholder="Email" on_change="1"/>
+                                </div>
+                                <div class="d-flex align-items-baseline w-md-50">
+                                    <i class="fa fa-fw me-1 fa-phone text-primary" title="Phone"/>
+<!--                                    <field name="phone_blacklisted" invisible="1"/>-->
+<!--                                    <button name="phone_action_blacklist_remove" class="fa fa-ban text-danger" title="This phone number is blacklisted for SMS Marketing. Click to unblacklist." type="object" context="{'default_phone': phone}" invisible="not phone_blacklisted"/>-->
+                                    <field name="phone" class="w-100" widget="phone" placeholder="Phone" on_change="1"/>
+                                    <field name="phone_sanitized" invisible="1" on_change="1"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <group>
+                        <group>
+                            <span class="o_form_label o_td_label o_address_type" name="address_name">
+                                <field name="type_address_label" invisible="is_company" readonly="1" class="fw-bold"/>
+                                <span invisible="not is_company">Address</span>
+                            </span>
+                            <div class="o_address_format">
+                                <field name="street" placeholder="Street..." class="o_address_street" on_change="1"/>
+                                <field name="street2" placeholder="Street 2..." class="o_address_street"/>
+                                <field name="city" placeholder="City" class="o_address_city" on_change="1"/>
+                                <field name="state_id" placeholder="State" class="o_address_state" options="{'no_open': True, 'no_quick_create': True}" context="{'country_id': country_id, 'default_country_id': country_id, 'zip': zip}" on_change="1" can_create="True" can_write="True"/>
+                                <field name="zip" placeholder="ZIP" class="o_address_zip" on_change="1"/>
+                                <div name="partner_address_country" class="d-flex justify-content-between">
+                                    <field name="country_id" placeholder="Country" class="o_address_country" options="{&quot;no_open&quot;: True, &quot;no_create&quot;: True}" on_change="1" can_create="True" can_write="True"/>
+                                </div>
+                            </div>
+                        </group>
+                        <group>
+                            <field name="commission_type" widget="radio" options="{'horizontal': true}"/>
+                            <label for="commission_amount" invisible="not commission_type" string="Commission"/>
+                            <div name="commission_div" class="o_row" invisible="not commission_type">
+                                <field name="commission_amount" invisible="commission_type != 'per'"/>
+                                <span invisible="commission_type != 'per'">%</span>
+                                <field name="commission_qty" invisible="commission_type != 'qty'"/>
+                                <span invisible="commission_type != 'qty'">Paise</span>
+                            </div>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_textile_partner_broker" model="ir.actions.act_window">
+        <field name="name">Broker</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'sequence': 1, 'view_id': ref('textile_management.view_partner_broker_tree')}),
+            (0, 0, {'view_mode': 'form', 'sequence': 2, 'view_id': ref('textile_management.view_partner_form_broker')})]"/>
+        <field name="domain">[('customer_type', '=', 'broker')]</field>
+        <field name="context">{'default_customer_type': 'broker'}</field>
+    </record>
+
+    <menuitem
+        id="menu_textile_broker"
+        parent="menu_textile_master"
+        action="action_textile_partner_broker"
+        sequence="20"
+    />
+
+</odoo>

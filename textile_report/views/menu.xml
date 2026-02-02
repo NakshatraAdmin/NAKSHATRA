@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <menuitem
+        id="menu_textile_reporting"
+        name="Reporting"
+        parent="textile_management.menu_textile_root"
+        sequence="70"
+    />
+
+</odoo>

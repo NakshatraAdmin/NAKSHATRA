@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="account_reports.partner_ledger_report" model="account.report">
+        <field name="column_ids">
+            <record id="partner_ledger_report_broker" model="account.report.column">
+                <field name="name">Broker</field>
+                <field name="expression_label">broker_name</field>
+                <field name="figure_type">string</field>
+                <field name="sequence">0</field>
+            </record>
+        </field>
+    </record>
+
+</odoo>
